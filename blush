@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Blush Atelier | Personal Colour Analysis & Booking Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: {
+                            light: '#FDF4F6',
+                            soft: '#F9E6EB',
+                            main: '#C57B8B',
+                            dark: '#A65D6D',
+                        },
+                        berry: {
+                            DEFAULT: '#B51763',
+                            hover: '#961050',
+                            light: '#FCE8F1'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FDF4F6;
+            color: #2D2327;
+        }
+        h1, h2, h3, .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .soft-shadow {
+            box-shadow: 0 12px 32px -8px rgba(197, 123, 139, 0.18);
+        }
+        .card-selected {
+            border-color: #B51763 !important;
+            background-color: #FFF9FB !important;
+            box-shadow: 0 8px 24px -4px rgba(181, 23, 99, 0.16);
+        }
+        /* Smooth transitions */
+        .tab-content {
+            animation: fadeIn 0.35s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDF4F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D98A9C;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-berry selection:text-white">
+
+    <!-- Top Brand Banner -->
+    <div class="bg-blush-main text-white text-xs sm:text-sm py-2 px-4 text-center tracking-wide">
+        <span class="font-medium">The Blush Atelier</span> &bull; Colour Analyzer Services &bull; Setiawangsa 2
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-blush-soft">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Brand Title -->
+            <div class="text-center sm:text-left">
+                <a href="#" onclick="switchTab('book')" class="inline-block">
+                    <h1 class="text-3xl sm:text-4xl font-bold text-blush-main tracking-tight leading-none">
+                        The Blush Atelier
+                    </h1>
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-gray-500 mt-1 font-semibold">
+                        Find your perfect colours, elevate your style
+                    </p>
+                </a>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex flex-wrap items-center justify-center gap-2 bg-blush-light p-1.5 rounded-full border border-blush-soft">
+                <button id="nav-book" onclick="switchTab('book')"
+                    class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-berry text-white shadow-sm">
+                    <i class="fa-regular fa-calendar-check mr-1.5"></i>Book Session
+                </button>
+                <button id="nav-quiz" onclick="switchTab('quiz')"
+                    class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 hover:text-berry transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Seasonal Quiz
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex-grow">
+
+        <!-- Custom Toast Notification Banner (No alert() used) -->
+        <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm transition-all">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-pink-400 text-lg"></i>
+            <span id="toast-message">Notification message</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: BOOKING PORTAL VIEW                                -->
+        <!-- ========================================================= -->
+        <section id="tab-book" class="tab-content space-y-8">
+            <!-- Hero Intro Card -->
+            <div class="bg-gradient-to-r from-blush-main to-[#B36778] rounded-3xl p-6 sm:p-10 text-white soft-shadow relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full mb-3 tracking-wider uppercase">
+                        Starting from only RM149
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-bold leading-tight mb-3">
+                        Discover the colours that make you glow.
+                    </h2>
+                    <p class="text-white/90 text-sm sm:text-base leading-relaxed mb-6">
+                        Personalised colour analysis tailored to your natural skin tone, undertone, hair, and eye colour. Not sure what season you are? Try our instant 30-second test first!
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchTab('quiz')" class="bg-white text-berry hover:bg-blush-soft font-semibold px-5 py-2.5 rounded-full text-sm transition shadow-sm">
+                            <i class="fa-solid fa-sparkles mr-1.5"></i>Take Free Seasonal Colour Quiz
+                        </button>
+                        <a href="#booking-form-section" class="bg-berry/80 hover:bg-berry text-white border border-white/30 font-semibold px-5 py-2.5 rounded-full text-sm transition">
+                            Reserve Your Slot
+                        </a>
+                    </div>
+                </div>
+                <!-- Decorative subtle circles -->
+                <div class="hidden md:block absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/10 pointer-events-none"></div>
+                <div class="hidden md:block absolute right-20 -top-16 w-40 h-40 rounded-full bg-white/10 pointer-events-none"></div>
+            </div>
+
+            <!-- Step 1: Select Service Package -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-berry">Step 1 of 2</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-gray-900">Choose Your Service Package</h3>
+                    </div>
+                    <span class="text-xs text-gray-500 hidden sm:inline">30–60 mins per session</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="package-grid">
+                    <!-- Package 1 -->
+                    <div onclick="selectPackage('Personal Colour Analysis', 149, '30–45 mins', this)"
+                         class="package-card card-selected cursor-pointer bg-white rounded-3xl p-6 border-2 border-blush-soft hover:border-blush-main transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-blush-soft text-berry text-xs font-bold px-3 py-1 rounded-full">Most Popular</span>
+                                <span class="text-xl font-bold text-berry">RM149</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-gray-900 mb-2">Personal Colour Analysis</h4>
+                            <p class="text-xs text-gray-500 mb-4">Seasonal palette + core shade recommendations</p>
+                            <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>1-on-1 drape & undertone test</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Your official Seasonal Palette card</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Best & worst colour guidance</span></li>
+                            </ul>
+                        </div>
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-berry">
+                            <span>Duration: ~40 mins</span>
+                            <span class="select-indicator"><i class="fa-solid fa-circle-check text-base"></i> Selected</span>
+                        </div>
+                    </div>
+
+                    <!-- Package 2 -->
+                    <div onclick="selectPackage('Makeup Colour Guide', 199, '45 mins', this)"
+                         class="package-card cursor-pointer bg-white rounded-3xl p-6 border-2 border-blush-soft hover:border-blush-main transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-pink-50 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">Beauty Focus</span>
+                                <span class="text-xl font-bold text-berry">RM199</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-gray-900 mb-2">Makeup Colour Guide</h4>
+                            <p class="text-xs text-gray-500 mb-4">Find your best lip, blush, eye & base shades</p>
+                            <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Full seasonal undertone analysis</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Custom lipstick, blush & eyeshadow shades</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Makeup pouch audit & shade matching</span></li>
+                            </ul>
+                        </div>
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-gray-400">
+                            <span>Duration: ~45 mins</span>
+                            <span class="select-indicator"><i class="fa-regular fa-circle text-base"></i> Select</span>
+                        </div>
+                    </div>
+
+                    <!-- Package 3 -->
+                    <div onclick="selectPackage('Complete Styling & Colour Package', 259, '60 mins', this)"
+                         class="package-card cursor-pointer bg-white rounded-3xl p-6 border-2 border-blush-soft hover:border-blush-main transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-amber-50 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Full Transformation</span>
+                                <span class="text-xl font-bold text-berry">RM259</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-gray-900 mb-2">Complete Styling & Colour</h4>
+                            <p class="text-xs text-gray-500 mb-4">Seasonal palette, makeup guide & outfit tips</p>
+                            <ul class="space-y-2 text-sm text-gray-700 mb-6">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Complete 4-Season Draping & Digital Palette</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Makeup shade & hair colour recommendations</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-heart text-berry text-xs mt-1"></i><span>Fashion, jewellery metal & outfit combinations</span></li>
+                            </ul>
+                        </div>
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-gray-400">
+                            <span>Duration: ~60 mins</span>
+                            <span class="select-indicator"><i class="fa-regular fa-circle text-base"></i> Select</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Appointment Details Form -->
+            <div id="booking-form-section" class="bg-white rounded-3xl p-6 sm:p-8 border border-blush-soft soft-shadow">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-berry">Step 2 of 2</span>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-gray-900">Complete Your Reservation</h3>
+                </div>
+
+                <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-6">
+                    <!-- Session Mode Toggle -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">1. Select Session Mode</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sessionMode" value="In-Store (Setiawangsa 2)" checked class="peer sr-only">
+                                <div class="p-4 rounded-2xl border-2 border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 transition flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-blush-soft text-berry flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-store"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-sm text-gray-900">In-Store Studio Session</p>
+                                        <p class="text-xs text-gray-500">Setiawangsa 2 (Physical Fabric Draping)</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sessionMode" value="Online Consultation" class="peer sr-only">
+                                <div class="p-4 rounded-2xl border-2 border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 transition flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-blush-soft text-berry flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-video"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-sm text-gray-900">Online Virtual Session</p>
+                                        <p class="text-xs text-gray-500">Digital Natural-Light Photo & Live Analysis</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time Slot -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="booking-date" class="block text-sm font-semibold text-gray-700 mb-2">2. Preferred Date *</label>
+                            <input type="date" id="booking-date" required
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-berry focus:ring-2 focus:ring-berry/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">3. Preferred Time Slot *</label>
+                            <div class="grid grid-cols-2 gap-2" id="time-slots">
+                                <button type="button" onclick="selectTimeSlot('10:30 AM', this)" class="time-btn py-2.5 px-3 rounded-xl border border-berry bg-berry text-white text-xs font-semibold transition">10:30 AM</button>
+                                <button type="button" onclick="selectTimeSlot('01:00 PM', this)" class="time-btn py-2.5 px-3 rounded-xl border border-gray-200 hover:border-berry text-gray-700 text-xs font-semibold transition">01:00 PM</button>
+                                <button type="button" onclick="selectTimeSlot('03:30 PM', this)" class="time-btn py-2.5 px-3 rounded-xl border border-gray-200 hover:border-berry text-gray-700 text-xs font-semibold transition">03:30 PM</button>
+                                <button type="button" onclick="selectTimeSlot('05:30 PM', this)" class="time-btn py-2.5 px-3 rounded-xl border border-gray-200 hover:border-berry text-gray-700 text-xs font-semibold transition">05:30 PM</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Client Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="client-name" class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name *</label>
+                            <input type="text" id="client-name" required placeholder="e.g. Aina Sofea"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-berry focus:ring-2 focus:ring-berry/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="client-phone" class="block text-sm font-semibold text-gray-700 mb-1.5">WhatsApp / Phone *</label>
+                            <input type="tel" id="client-phone" required placeholder="e.g. 012-3456789"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-berry focus:ring-2 focus:ring-berry/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="client-email" class="block text-sm font-semibold text-gray-700 mb-1.5">Email Address *</label>
+                            <input type="email" id="client-email" required placeholder="e.g. aina@email.com"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-berry focus:ring-2 focus:ring-berry/20 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Optional Notes / Quiz Result Auto-fill -->
+                    <div>
+                        <label for="client-notes" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                            Style Goals / Pre-Quiz Result <span class="text-gray-400 font-normal">(Optional)</span>
+                        </label>
+                        <textarea id="client-notes" rows="2" placeholder="Tell us your styling goals (e.g. bridal makeup shades, work wardrobe, hijab colours)..."
+                            class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-berry focus:ring-2 focus:ring-berry/20 outline-none text-sm"></textarea>
+                    </div>
+
+                    <!-- Summary Bar & Submit -->
+                    <div class="bg-blush-light rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-blush-soft">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Selected Package</p>
+                            <p class="text-base sm:text-lg font-bold text-gray-900">
+                                <span id="summary-pkg-name">Personal Colour Analysis</span>
+                                <span class="text-berry ml-2 font-extrabold" id="summary-pkg-price">RM149</span>
+                            </p>
+                        </div>
+                        <button type="submit"
+                            class="w-full sm:w-auto bg-berry hover:bg-berry-hover text-white font-bold px-8 py-3.5 rounded-full shadow-lg shadow-berry/25 transition transform active:scale-95 text-sm">
+                            Confirm Booking <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: INSTANT SEASONAL COLOUR QUIZ                       -->
+        <!-- ========================================================= -->
+        <section id="tab-quiz" class="tab-content hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-blush-soft soft-shadow">
+                <div class="text-center mb-8">
+                    <span class="bg-berry-light text-berry text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider">
+                        30-Second Mini Analysis
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-3">Discover Your Seasonal Palette</h2>
+                    <p class="text-sm text-gray-500 mt-1">Answer 3 quick questions about your natural features to preview your season!</p>
+                </div>
+
+                <!-- Quiz Questions Container -->
+                <div id="quiz-questions" class="space-y-6">
+                    <!-- Q1 -->
+                    <div class="p-5 rounded-2xl bg-blush-light/60 border border-blush-soft">
+                        <p class="font-bold text-gray-900 text-sm sm:text-base mb-3">1. Which jewellery metal makes your skin look brighter & healthier?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q1" value="warm" class="peer sr-only" checked>
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    <i class="fa-solid fa-sun text-amber-500 mr-2"></i>Warm Gold / Rose Gold
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q1" value="cool" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    <i class="fa-solid fa-snowflake text-sky-500 mr-2"></i>Cool Silver / Platinum
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="p-5 rounded-2xl bg-blush-light/60 border border-blush-soft">
+                        <p class="font-bold text-gray-900 text-sm sm:text-base mb-3">2. What is the natural colour of your hair and eyes?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q2" value="light" class="peer sr-only" checked>
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    Soft brown, honey, or gentle contrast
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q2" value="deep" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    Deep espresso, dark brown, or jet black
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="p-5 rounded-2xl bg-blush-light/60 border border-blush-soft">
+                        <p class="font-bold text-gray-900 text-sm sm:text-base mb-3">3. Which white top looks most flattering on you?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q3" value="warm" class="peer sr-only" checked>
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    Creamy Ivory / Off-White
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="q3" value="cool" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-white border border-gray-200 peer-checked:border-berry peer-checked:bg-berry-light/50 text-sm font-medium">
+                                    Crisp Pure Snow White
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="calculateSeason()"
+                        class="w-full bg-berry hover:bg-berry-hover text-white font-bold py-4 rounded-full shadow-lg shadow-berry/25 transition text-sm sm:text-base">
+                        Reveal My Seasonal Palette <i class="fa-solid fa-wand-magic-sparkles ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- Quiz Result Box -->
+                <div id="quiz-result" class="hidden text-center space-y-6">
+                    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-blush-soft/70 to-white border border-blush-main/30">
+                        <p class="text-xs font-bold uppercase tracking-widest text-berry mb-1">Your Preliminary Match</p>
+                        <h3 id="season-title" class="text-4xl sm:text-5xl font-bold text-gray-900 mb-2">Warm Autumn</h3>
+                        <p id="season-tagline" class="text-sm font-semibold text-blush-dark mb-4">Warm &bull; Deep &bull; Rich</p>
+
+                        <!-- Colour Swatch Circles -->
+                        <div id="season-swatches" class="flex justify-center gap-3 my-5"></div>
+
+                        <p id="season-desc" class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+                            Earthy tones, warm terracotta, olive green, and rich camel bring out the natural warmth and glow in your complexion.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                        <button onclick="bookWithSeasonResult()"
+                            class="bg-berry hover:bg-berry-hover text-white font-bold px-6 py-3.5 rounded-full shadow-md transition text-sm">
+                            Book Full Draping Session to Confirm <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                        <button onclick="resetQuiz()"
+                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-3.5 rounded-full transition text-sm">
+                            Retake Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: BOOKING CONFIRMATION SCREEN                        -->
+        <!-- ========================================================= -->
+        <section id="tab-confirmation" class="tab-content hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-blush-soft soft-shadow text-center">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <span class="text-xs font-bold uppercase tracking-widest text-berry">Appointment Reserved</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-1">We Can't Wait to Glow With You!</h2>
+                <p class="text-sm text-gray-500 mt-2">
+                    Your booking at <strong>The Blush Atelier</strong> has been registered. Please save or screenshot your booking confirmation e-ticket below.
+                </p>
+
+                <!-- Booking Details Receipt Card -->
+                <div class="mt-6 bg-blush-light/70 rounded-2xl p-5 sm:p-6 text-left border border-blush-soft space-y-3 text-sm">
+                    <div class="flex justify-between items-center pb-3 border-b border-blush-soft">
+                        <span class="text-gray-500">Booking Reference</span>
+                        <span id="conf-ref" class="font-mono font-bold text-berry text-base">TBA-84920</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Client Name</span>
+                        <span id="conf-name" class="font-semibold text-gray-900">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Package</span>
+                        <span id="conf-pkg" class="font-semibold text-gray-900">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Session Mode</span>
+                        <span id="conf-mode" class="font-semibold text-gray-900">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Date & Time</span>
+                        <span id="conf-datetime" class="font-semibold text-gray-900">-</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-blush-soft">
+                        <span class="text-gray-500">Estimated Total</span>
+                        <span id="conf-price" class="font-bold text-berry text-base">RM149</span>
+                    </div>
+                </div>
+
+                <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="copyBookingRef()"
+                        class="bg-berry hover:bg-berry-hover text-white font-bold px-6 py-3 rounded-full text-sm transition shadow-md">
+                        <i class="fa-regular fa-copy mr-1.5"></i>Copy Booking Reference
+                    </button>
+                    <button onclick="switchTab('book')"
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-3 rounded-full text-sm transition">
+                        Book Another Session
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Matching Brochure Contact Details -->
+    <footer class="bg-blush-main text-white mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <h4 class="text-2xl font-bold font-editorial">The Blush Atelier</h4>
+                <p class="text-xs text-white/85 mt-1">Personal Colour Analysis &bull; Makeup Colour Guide &bull; Styling Advice</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-5 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-brands fa-instagram text-base"></i>
+                    <span>@theblushatelier</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-phone text-sm"></i>
+                    <span>+603-3672310</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-sm"></i>
+                    <span>Setiawangsa 2</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // State variables
+        let selectedPackage = {
+            name: 'Personal Colour Analysis',
+            price: 149,
+            duration: '30–45 mins'
+        };
+        let selectedTime = '10:30 AM';
+        let lastQuizSeason = '';
+
+        // Initialize default date on load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set minimum date to tomorrow
+            const dateInput = document.getElementById('booking-date');
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const formattedDate = tomorrow.toISOString().split('T')[0];
+            dateInput.min = formattedDate;
+            dateInput.value = formattedDate;
+        });
+
+        // Switch Navigation Tabs
+        function switchTab(tabName) {
+            const tabs = ['book', 'quiz', 'confirmation'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                if (section) section.classList.add('hidden');
+// ... existing code ... -->
+            // Populate Confirmation Screen
+            document.getElementById('conf-ref').textContent = refId;
+            document.getElementById('conf-name').textContent = name;
+            document.getElementById('conf-pkg').textContent = selectedPackage.name;
+            document.getElementById('conf-mode').textContent = mode;
+            document.getElementById('conf-datetime').textContent = `${date} at ${selectedTime}`;
+            document.getElementById('conf-price').textContent = `RM${selectedPackage.price}`;
+
+            showToast('Booking confirmed! Your e-Ticket is ready.');
+            switchTab('confirmation');
+        }
+// ... existing code ... -->
+        function bookWithSeasonResult() {
+            const notesField = document.getElementById('client-notes');
+            notesField.value = `Pre-Quiz Result: ${lastQuizSeason}. Looking to confirm my full seasonal palette!`;
+            switchTab('book');
+            setTimeout(() => {
+                document.getElementById('booking-form-section').scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+        }
+
+        // Copy Booking Reference ID using fallback execCommand for iframe compatibility
+        function copyBookingRef() {
+            const refText = document.getElementById('conf-ref').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = refText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(`Booking reference ${refText} copied!`);
+            } catch (err) {
+                showToast('Could not copy reference.', true);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Non-blocking Toast Banner
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+                : 'fa-solid fa-circle-check text-pink-400 text-lg';
+
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
